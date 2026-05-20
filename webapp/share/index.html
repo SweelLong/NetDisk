@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetDisk - 文件分享</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-cloud"></i> NetDisk</h1>
+        </div>
+        <nav>
+            <ul id="navList">
+                <li><a href="/index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="/file-manager.html"><i class="fas fa-cloud"></i> 我的文件</a></li>
+                <li><a href="/search.html"><i class="fas fa-search"></i> 资源广场</a></li>
+                <li><a href="/sync-transfer.html"><i class="fas fa-exchange-alt"></i> 同步传输</a></li>
+                <li><a href="/share"><i class="fas fa-share-alt"></i> 分享码</a></li>
+                <li id="admin-link" style="display: none;"><a href="/admin.html"><i class="fas fa-cog"></i> 管理后台</a></li>
+                <li><a href="/profile.html"><i class="fas fa-user"></i> 个人中心</a></li>
+                <li id="loginLink"><a href="/login.html"><i class="fas fa-sign-in-alt"></i> 登录</a></li>
+                <li id="logoutLink" style="display: none;"><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="share-content">
+            <div class="file-share-card">
+                <div class="file-icon">
+                    <i class="fas fa-share-alt"></i>
+                </div>
+                <h2>访问分享文件</h2>
+                <p style="color: #6c757d; margin-bottom: 20px;">请输入分享码以访问共享文件</p>
+                
+                <div class="form-group">
+                    <div>
+                        <input type="text" id="shareCodeInput" class="form-control" placeholder="请输入分享码" style="height: 48px; min-width: 0;">
+                        <button onclick="checkShareCode()" class="btn btn-primary">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="shareResult" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        // 更新导航栏显示
+        function updateNavDisplay() {
+            const user = getCurrentUser();
+            const loginLink = document.getElementById('loginLink');
+            const logoutLink = document.getElementById('logoutLink');
+            const adminLink = document.getElementById('admin-link');
+            
+            if (user) {
+                // 用户已登录
+                loginLink.style.display = 'none';
+                logoutLink.style.display = 'list-item';
+                
+                // 检查用户角色，如果是管理员则显示管理后台链接
+                if (user.role === 'admin' || user.isAdmin) {
+                    adminLink.style.display = 'list-item';
+                } else {
+                    adminLink.style.display = 'none';
+                }
+                
+                // 加载存储信息
+                loadStorageInfoToHeader();
+            } else {
+                // 用户未登录
+                loginLink.style.display = 'list-item';
+                logoutLink.style.display = 'none';
+                adminLink.style.display = 'none';
+            }
+        }
+        
+        // 加载存储信息到Header
+        function loadStorageInfoToHeader() {
+            const user = getCurrentUser();
+            if (!user || !user.id) {
+                return;
+            }
+            
+            // 从后端获取存储信息
+            makeRequest('/api/user/storage-info', 'GET', null, {
+                'userId': user.id
+            })
+            .then(response => {
+                if (response.success && response.data) {
+                    const storageInfo = response.data;
+                    const usedSpace = storageInfo.usedSpace || 0;
+                    const totalQuota = storageInfo.totalQuota || user.quota || 0;
+                    
+                    // 更新Header中的存储信息显示 (only if elements exist)
+                    const usedSpaceElement = document.getElementById('usedSpaceDisplay');
+                    const totalQuotaElement = document.getElementById('totalQuotaDisplay');
+                    const storageFill = document.getElementById('indexStorageFill');
+                    
+                    if (usedSpaceElement) {
+                        usedSpaceElement.textContent = formatFileSize(usedSpace);
+                    }
+                    if (totalQuotaElement) {
+                        totalQuotaElement.textContent = formatFileSize(totalQuota);
+                    }
+                    
+                    // 计算使用百分比
+                    const percent = totalQuota > 0 ? (usedSpace / totalQuota) * 100 : 0;
+                    const percentText = totalQuota > 0 ? percent.toFixed(1) + '%' : '0%';
+                    
+                    // 更新存储条 (only if element exists)
+                    if (storageFill) {
+                        storageFill.style.width = Math.min(percent, 100) + '%';
+                        storageFill.textContent = percentText;
+                        
+                        // 根据使用百分比调整颜色
+                        if (percent > 90) {
+                            storageFill.style.background = 'linear-gradient(90deg, #ff4757 0%, #ff3742 100%)'; // 红色
+                        } else if (percent > 70) {
+                            storageFill.style.background = 'linear-gradient(90deg, #ffa502 0%, #ff9f00 100%)'; // 橙色
+                        } else {
+                            storageFill.style.background = 'linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%)'; // 绿色
+                        }
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('加载Header存储信息失败:', error);
+            });
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新导航栏显示
+            updateNavDisplay();
+            
+            // 绑定回车键事件
+            document.getElementById('shareCodeInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkShareCode();
+                }
+            });
+            
+            // 监听用户状态变化
+            window.addEventListener('userUpdated', function(e) {
+                updateNavDisplay();
+            });
+        });
+        
+        // 检查分享码
+        function checkShareCode() {
+            const shareCodeInput = document.getElementById('shareCodeInput');
+            const shareResult = document.getElementById('shareResult');
+            const shareCode = shareCodeInput.value.trim();
+            
+            if (!shareCode) {
+                shareResult.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-triangle"></i> 请输入分享码</div>';
+                return;
+            }
+            
+            // 输入分享码后直接跳转到/share/{shareCode}路由
+            window.location.href = `/share/${shareCode}`;
+        }
+    </script>
+</body>
+</html>

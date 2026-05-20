@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetDisk - 管理后台</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div>
+            <h1><i class="fas fa-cloud"></i> NetDisk 管理后台</h1>
+        </div>
+        <nav>
+            <ul id="navList">
+                <li><a href="/index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="/file-manager.html"><i class="fas fa-cloud"></i> 我的文件</a></li>
+                <li><a href="/search.html"><i class="fas fa-search"></i> 资源广场</a></li>
+                <li><a href="/sync-transfer.html"><i class="fas fa-exchange-alt"></i> 同步传输</a></li>
+                <li><a href="/share"><i class="fas fa-share-alt"></i> 分享码</a></li>
+                <li><a href="/admin.html"><i class="fas fa-cog"></i> 管理后台</a></li>
+                <li><a href="/profile.html"><i class="fas fa-user"></i> 个人中心</a></li>
+                <li id="loginLink"><a href="/login.html"><i class="fas fa-sign-in-alt"></i> 登录</a></li>
+                <li id="logoutLink" style="display: none;"><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="admin-container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('users')">
+                <i class="fas fa-users"></i> 用户管理
+            </button>
+            <button class="tab" onclick="switchTab('shares')">
+                <i class="fas fa-share-alt"></i> 分享管理
+            </button>
+            <button class="tab" onclick="switchTab('roles')">
+                <i class="fas fa-user-tag"></i> 角色管理
+            </button>
+            <button class="tab" onclick="switchTab('products')">
+                <i class="fas fa-box"></i> 商品管理
+            </button>
+            <button class="tab" onclick="switchTab('orders')">
+                <i class="fas fa-shopping-cart"></i> 订单管理
+            </button>
+        </div>
+
+        <!-- 用户管理 -->
+        <div id="users-tab" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>总用户数</h3>
+                    <div class="value" id="totalUsers">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>总存储空间</h3>
+                    <div class="value" id="totalStorage">0 GB</div>
+                </div>
+                <div class="stat-card">
+                    <h3>已用空间</h3>
+                    <div class="value" id="usedStorage">0 GB</div>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <div class="table-header">
+                    <h2>用户列表</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>用户名</th>
+                            <th>邮箱</th>
+                            <th>角色</th>
+                            <th>配额</th>
+                            <th>已用空间</th>
+                            <th>注册时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr><td colspan="8" style="text-align: center;">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 分享管理 -->
+        <div id="shares-tab" class="tab-content">
+            <div class="data-table">
+                <div class="table-header">
+                    <h2>分享列表</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>文件名</th>
+                            <th>分享者</th>
+                            <th>分享码</th>
+                            <th>下载次数</th>
+                            <th>创建时间</th>
+                            <th>过期时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sharesTableBody">
+                        <tr><td colspan="8" style="text-align: center;">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 角色管理 -->
+        <div id="roles-tab" class="tab-content">
+            <div class="data-table">
+                <div class="table-header">
+                    <h2>角色列表</h2>
+                    <button class="btn-primary" onclick="openAddRoleModal()">
+                        <i class="fas fa-plus"></i> 添加角色
+                    </button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>角色名称</th>
+                            <th>默认配额</th>
+                            <th>上传限速</th>
+                            <th>下载限速</th>
+                            <th>管理员权限</th>
+                            <th>用户数量</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rolesTableBody">
+                        <tr><td colspan="9" style="text-align: center;">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 商品管理 -->
+        <div id="products-tab" class="tab-content">
+            <div class="data-table">
+                <div class="table-header">
+                    <h2>配额商品列表</h2>
+                    <button class="btn-primary" onclick="openAddProductModal()">
+                        <i class="fas fa-plus"></i> 添加商品
+                    </button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>商品名称</th>
+                            <th>配额 (GB)</th>
+                            <th>价格 (元)</th>
+                            <th>状态</th>
+                            <th>描述</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <tr><td colspan="8" style="text-align: center;">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 订单管理 -->
+        <div id="orders-tab" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>总订单数</h3>
+                    <div class="value" id="totalOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>总收入</h3>
+                    <div class="value" id="totalRevenue">¥0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>今日订单</h3>
+                    <div class="value" id="todayOrders">0</div>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <div class="table-header">
+                    <h2>订单列表</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>订单ID</th>
+                            <th>用户</th>
+                            <th>购买配额</th>
+                            <th>金额</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr><td colspan="6" style="text-align: center;">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑用户模态框 -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>编辑用户</h2>
+                <span class="close" onclick="closeEditUserModal()">&times;</span>
+            </div>
+            <form id="editUserForm">
+                <input type="hidden" id="editUserId">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="editUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>邮箱</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>当前配额</label>
+                    <div style="padding: 10px; background: #f8f9fa; border-radius: 6px; color: #666;">
+                        <span id="editCurrentQuota">-</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>用户角色</label>
+                    <select id="editGroupId" required>
+                        <option value="">请选择角色</option>
+                    </select>
+                    <small style="color: #999; display: block; margin-top: 5px;">
+                        切换角色时，配额会自动调整：新配额 = 当前配额 + (新角色配额 - 旧角色配额)
+                    </small>
+                </div>
+                <div id="roleChangeHint" style="display: none; padding: 10px; background: #e3f2fd; border-radius: 6px; margin-bottom: 15px;">
+                    <strong>新角色配额：</strong><span id="editNewRoleQuota">-</span>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeEditUserModal()">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加/编辑角色模态框 -->
+    <div id="roleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="roleModalTitle">添加角色</h2>
+                <span class="close" onclick="closeRoleModal()">&times;</span>
+            </div>
+            <form id="roleForm">
+                <input type="hidden" id="roleId">
+                <div class="form-group">
+                    <label>角色名称</label>
+                    <input type="text" id="roleName" required>
+                </div>
+                <div class="form-group">
+                    <label>默认配额 (GB)</label>
+                    <input type="number" id="roleQuota" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label>上传限速 (MB/s，0表示不限速)</label>
+                    <input type="number" id="roleUploadSpeed" min="0" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label>下载限速 (MB/s，0表示不限速)</label>
+                    <input type="number" id="roleDownloadSpeed" min="0" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="roleIsAdmin">
+                        管理员权限（可访问后台）
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeRoleModal()">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        // 更新导航栏显示
+        function updateNavDisplay() {
+            const user = getCurrentUser();
+            const loginLink = document.getElementById('loginLink');
+            const logoutLink = document.getElementById('logoutLink');
+            const adminLink = document.getElementById('admin-link');
+            
+            if (user) {
+                // 用户已登录
+                if(loginLink) loginLink.style.display = 'none';
+                if(logoutLink) logoutLink.style.display = 'list-item';
+                
+                // 检查用户角色，如果是管理员则显示管理后台链接
+                if (user.role === 'admin' || user.isAdmin) {
+                    if(adminLink) adminLink.style.display = 'list-item';
+                } else {
+                    if(adminLink) adminLink.style.display = 'none';
+                }
+            } else {
+                // 用户未登录
+                if(loginLink) loginLink.style.display = 'list-item';
+                if(logoutLink) logoutLink.style.display = 'none';
+                if(adminLink) adminLink.style.display = 'none';
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新导航栏显示
+            updateNavDisplay();
+            
+            // 监听用户状态变化
+            window.addEventListener('userUpdated', function(e) {
+                updateNavDisplay();
+            });
+        });
+    </script>
+    <script src="/js/admin-page.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

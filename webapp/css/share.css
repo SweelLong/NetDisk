@@ -1,0 +1,439 @@
+/* Share Page Styles */
+/* Header styles to accommodate storage info */
+header > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    margin: 0;
+    flex: 1;
+}
+
+/* Header storage info styles - these match the common styles in styles.css */
+.user-storage-info {
+    margin-left: 20px;
+    min-width: 220px;
+    text-align: right;
+}
+
+.storage-bar-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.storage-label {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.storage-bar {
+    width: 200px;
+    height: 10px;
+    background: #f0f0f0;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.storage-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+    text-align: right;
+    color: white;
+    font-size: 10px;
+    line-height: 10px;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+.share-content {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* Improved share input card styles to match design */
+.file-share-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    text-align: center;
+    animation: fadeInUp 0.5s ease;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.file-share-card .file-icon {
+    font-size: 64px;
+    color: #667eea;
+    margin-bottom: 20px;
+}
+
+.file-share-card h2 {
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+/* Form group styling for input and button */
+.form-group {
+    margin: 20px 0;
+}
+
+.form-group > div {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.form-group input[type="text"] {
+    flex: 1;
+    padding: 12px 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    height: 48px;
+    min-width: 0; /* Allows flex item to shrink below content size */
+}
+
+.form-group button {
+    height: 48px;
+    border-radius: 8px;
+    padding: 0 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-group button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.form-group button i {
+    margin: 0;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .file-share-card {
+        padding: 30px 20px;
+        margin: 20px;
+    }
+    
+    .form-group > div {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .form-group input[type="text"],
+    .form-group button {
+        width: 100%;
+        margin: 0;
+    }
+}
+
+/* Loading State */
+.loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: #7f8c8d;
+}
+
+.loading i {
+    font-size: 48px;
+    color: #667eea;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* File Share Card */
+.file-share-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    text-align: center;
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.file-share-card .file-icon {
+    font-size: 64px;
+    color: #667eea;
+    margin-bottom: 20px;
+}
+
+.file-share-card h2 {
+    color: #333;
+    margin-bottom: 30px;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.file-info {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.file-info-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.file-info-item:last-child {
+    border-bottom: none;
+}
+
+.file-info-item i {
+    width: 30px;
+    color: #667eea;
+    font-size: 18px;
+}
+
+.file-info-item .label {
+    font-weight: 600;
+    color: #495057;
+    min-width: 100px;
+}
+
+.file-info-item .value {
+    flex: 1;
+    color: #6c757d;
+    word-break: break-all;
+}
+
+/* Download Button */
+.download-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-decoration: none;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 24px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    margin: 10px;
+    width: 60px;
+    height: 60px;
+}
+
+.download-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+}
+
+.download-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.download-btn i {
+    margin: 0;
+}
+
+/* Error Message */
+.error-message {
+    background: #fee;
+    color: #c33;
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    text-align: center;
+    border-left: 4px solid #c33;
+    display: none; /* 默认隐藏，有错误时再显示 */
+}
+
+.error-message.show {
+    display: block;
+}
+
+.error-message i {
+    margin-right: 8px;
+}
+
+/* Password Modal Styles */
+.password-modal-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.password-modal-header i {
+    font-size: 48px;
+    color: #667eea;
+    margin-bottom: 15px;
+}
+
+.password-modal-header h3 {
+    color: #333;
+    font-size: 24px;
+    margin: 0;
+}
+
+.password-hint {
+    text-align: center;
+    color: #6c757d;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+#passwordInput {
+    width: 100%;
+    padding: 15px 20px;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    font-size: 16px;
+    background-color: #f8f9fa;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+}
+
+#passwordInput:focus {
+    outline: none;
+    border-color: #667eea;
+    background-color: white;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.verify-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+}
+
+.verify-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.verify-btn i {
+    margin-right: 8px;
+}
+
+/* Modal Styles Override */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 10% auto;
+    padding: 40px;
+    border: none;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 450px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.close {
+    color: #adb5bd;
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #f8f9fa;
+    transition: all 0.3s ease;
+}
+
+.close:hover {
+    color: #495057;
+    background-color: #e9ecef;
+    transform: rotate(90deg);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .file-share-card {
+        padding: 30px 20px;
+    }
+    
+    .file-share-card h2 {
+        font-size: 20px;
+    }
+    
+    .download-btn {
+        padding: 14px 30px;
+        font-size: 16px;
+    }
+    
+    .modal-content {
+        margin: 20% auto;
+        padding: 30px 20px;
+    }
+}

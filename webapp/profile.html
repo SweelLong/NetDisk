@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetDisk - 个人中心</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div>
+            <h1><i class="fas fa-cloud"></i> NetDisk</h1>
+        </div>
+        <nav>
+            <ul id="navList">
+                <li><a href="/index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="/file-manager.html"><i class="fas fa-cloud"></i> 我的文件</a></li>
+                <li><a href="/search.html"><i class="fas fa-search"></i> 资源广场</a></li>
+                <li><a href="/sync-transfer.html"><i class="fas fa-exchange-alt"></i> 同步传输</a></li>
+                <li><a href="/share"><i class="fas fa-share-alt"></i> 分享码</a></li>
+                <li id="admin-link" style="display: none;"><a href="/admin.html"><i class="fas fa-cog"></i> 管理后台</a></li>
+                <li><a href="/profile.html"><i class="fas fa-user"></i> 个人中心</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="profile-container">
+        <div class="profile-grid">
+            <!-- 个人信息 -->
+            <div class="profile-card">
+                <h2><i class="fas fa-user-circle"></i> 个人信息</h2>
+                <div class="info-item">
+                    <span class="info-label">用户名</span>
+                    <span class="info-value" id="username">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">邮箱</span>
+                    <span class="info-value" id="email">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">角色</span>
+                    <span class="info-value" id="role">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">注册时间</span>
+                    <span class="info-value" id="createdAt">-</span>
+                </div>
+            </div>
+
+            <!-- 存储空间 -->
+            <div class="profile-card">
+                <h2><i class="fas fa-hdd"></i> 存储空间</h2>
+                <div class="info-item">
+                    <span class="info-label">总配额</span>
+                    <span class="info-value" id="totalQuota">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">已使用</span>
+                    <span class="info-value" id="usedSpace">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">剩余空间</span>
+                    <span class="info-value" id="freeSpace">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-grid">
+            <!-- 修改密码 -->
+            <div class="profile-card">
+                <h2><i class="fas fa-key"></i> 修改密码</h2>
+                <form id="changePasswordForm">
+                    <div class="form-group">
+                        <label>当前密码</label>
+                        <input type="password" id="currentPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>新密码</label>
+                        <input type="password" id="newPassword" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label>确认新密码</label>
+                        <input type="password" id="confirmPassword" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> 修改密码
+                    </button>
+                </form>
+            </div>
+
+            <!-- 购买配额 -->
+            <div class="profile-card">
+                <h2><i class="fas fa-shopping-cart"></i> 购买配额</h2>
+                <div class="quota-plans" id="quotaPlansContainer">
+                    <!-- 商品列表将通过JavaScript动态加载 -->
+                </div>
+                <div id="paymentInfo" style="display: none;">
+                    <div class="payment-info">
+                        <h3><i class="fas fa-info-circle"></i> 订单信息</h3>
+                        <p><strong>购买配额：</strong><span id="selectedQuota">-</span> GB</p>
+                        <p><strong>支付金额：</strong><span style="color: #e74c3c; font-size: 20px; font-weight: bold;">¥<span id="selectedPrice">-</span></span></p>
+                        <p style="font-size: 12px; margin-top: 10px;">注意：这是演示系统，实际不会扣费</p>
+                    </div>
+                    <button class="btn-primary" onclick="confirmPurchase()">
+                        <i class="fas fa-check"></i> 确认购买
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        // 更新导航栏显示
+        function updateNavDisplay() {
+            const user = getCurrentUser();
+            const loginLink = document.getElementById('loginLink');
+            const logoutLink = document.getElementById('logoutLink');
+            const adminLink = document.getElementById('admin-link');
+            
+            if (user) {
+                // 用户已登录
+                if(loginLink) loginLink.style.display = 'none';
+                if(logoutLink) logoutLink.style.display = 'list-item';
+                
+                // 检查用户角色，如果是管理员则显示管理后台链接
+                if (user.role === 'admin' || user.isAdmin) {
+                    if(adminLink) adminLink.style.display = 'list-item';
+                } else {
+                    if(adminLink) adminLink.style.display = 'none';
+                }
+            } else {
+                // 用户未登录
+                if(loginLink) loginLink.style.display = 'list-item';
+                if(logoutLink) logoutLink.style.display = 'none';
+                if(adminLink) adminLink.style.display = 'none';
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新导航栏显示
+            updateNavDisplay();
+            
+            // 监听用户状态变化
+            window.addEventListener('userUpdated', function(e) {
+                updateNavDisplay();
+            });
+        });
+    </script>
+    <script src="/js/profile.js"></script>
+</body>
+</html>

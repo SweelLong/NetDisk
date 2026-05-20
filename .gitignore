@@ -1,0 +1,36 @@
+# --- 编译输出 ---
+build/
+
+# --- 日志文件 ---
+logs/
+
+# --- 上传文件 ---
+uploads/
+
+# --- 数据库 ---
+*.db
+
+# --- 依赖库 ---
+lib/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Java ---
+*.class
+*.jar
+*.war
+
+# --- 临时文件 ---
+*.tmp
+*.temp
+*.zip

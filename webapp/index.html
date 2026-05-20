@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetDisk - 云端存储解决方案</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div>
+            <h1><i class="fas fa-cloud"></i> NetDisk</h1>
+        </div>
+        <nav>
+            <ul id="navList">
+                <li><a href="/index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="/file-manager.html"><i class="fas fa-cloud"></i> 我的文件</a></li>
+                <li><a href="/search.html"><i class="fas fa-search"></i> 资源广场</a></li>
+                <li><a href="/sync-transfer.html"><i class="fas fa-exchange-alt"></i> 同步传输</a></li>
+                <li><a href="/share"><i class="fas fa-share-alt"></i> 分享码</a></li>
+                <li id="admin-link" style="display: none;"><a href="/admin.html"><i class="fas fa-cog"></i> 管理后台</a></li>
+                <li><a href="/profile.html"><i class="fas fa-user"></i> 个人中心</a></li>
+                <li id="loginLink"><a href="/login.html"><i class="fas fa-sign-in-alt"></i> 登录</a></li>
+                <li id="logoutLink" style="display: none;"><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>云端存储，轻松管理</h1>
+        <p>NetDisk 提供安全、便捷的云端文件存储服务，随时随地访问您的文件，让数据管理变得简单高效。</p>
+        <a href="/login.html" class="cta-button">立即体验</a>
+    </section>
+
+    <section class="features">
+        <h2 class="centered-title">核心功能</h2>
+        <p class="centered-subtitle">多种功能满足您的不同需求</p>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-cloud"></i>
+                <h3>网盘管理</h3>
+                <p>安全可靠的云端存储空间，支持多种文件格式，轻松管理您的个人文件。</p>
+                <a href="/file-manager.html" class="cta-button feature-button">管理我的文件</a>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-globe"></i>
+                <h3>资源广场</h3>
+                <p>发现和搜索公开的优质资源，与全球用户共享知识和文件。</p>
+                <a href="/search.html" class="cta-button feature-button">搜索公开资源</a>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-exchange-alt"></i>
+                <h3>同步传输</h3>
+                <p>快速便捷的文件传输功能，无需登录即可安全发送文件给好友。</p>
+                <a href="/sync-transfer.html" class="cta-button feature-button">发送文件给好友</a>
+            </div>
+            
+            <div class="feature-card">
+                <i class="fas fa-share-alt"></i>
+                <h3>分享码</h3>
+                <p>通过分享码或链接快速分享文件，安全可控的分享机制。</p>
+                <a href="/share" class="cta-button feature-button">打开分享链接</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3>100GB+</h3>
+                <p>存储容量</p>
+            </div>
+            <div class="stat-item">
+                <h3>99.9%</h3>
+                <p>服务可用性</p>
+            </div>
+            <div class="stat-item">
+                <h3>24/7</h3>
+                <p>技术支持</p>
+            </div>
+            <div class="stat-item">
+                <h3>99.9%</h3>
+                <p>数据安全</p>
+            </div>
+        </div>
+    </section>
+
+
+
+        <script src="/js/utils.js"></script>
+    <script>
+        // 更新导航栏显示
+        function updateNavDisplay() {
+            const user = getCurrentUser();
+            const loginLink = document.getElementById('loginLink');
+            const logoutLink = document.getElementById('logoutLink');
+            const adminLink = document.getElementById('admin-link');
+            
+            if (user) {
+                // 用户已登录
+                loginLink.style.display = 'none';
+                logoutLink.style.display = 'list-item';
+                
+                // 检查用户角色，如果是管理员则显示管理后台链接
+                if (user.role === 'admin' || user.isAdmin) {
+                    adminLink.style.display = 'list-item';
+                } else {
+                    adminLink.style.display = 'none';
+                }
+                
+                // 加载存储信息
+                loadStorageInfo();
+            } else {
+                // 用户未登录
+                loginLink.style.display = 'list-item';
+                logoutLink.style.display = 'none';
+                adminLink.style.display = 'none';
+            }
+        }
+        
+        // 加载存储信息
+        function loadStorageInfo() {
+            const user = getCurrentUser();
+            if (!user || !user.id) {
+                return;
+            }
+            
+            // 从后端获取存储信息
+            makeRequest('/api/user/storage-info', 'GET', null, {
+                'userId': user.id
+            })
+            .then(response => {
+                if (response.success && response.data) {
+                    const storageInfo = response.data;
+                    const usedSpace = storageInfo.usedSpace || 0;
+                    const totalQuota = storageInfo.totalQuota || user.quota || 0;
+                    
+                    // 更新存储信息显示
+                    document.getElementById('usedSpaceDisplay').textContent = formatFileSize(usedSpace);
+                    document.getElementById('totalQuotaDisplay').textContent = formatFileSize(totalQuota);
+                    
+                    // 计算使用百分比
+                    const percent = totalQuota > 0 ? (usedSpace / totalQuota) * 100 : 0;
+                    const percentText = totalQuota > 0 ? percent.toFixed(1) + '%' : '0%';
+                    
+                    // 更新存储条
+                    const storageFill = document.getElementById('indexStorageFill');
+                    storageFill.style.width = Math.min(percent, 100) + '%';
+                    storageFill.textContent = percentText;
+                    
+                    // 根据使用百分比调整颜色
+                    if (percent > 90) {
+                        storageFill.style.background = 'linear-gradient(90deg, #ff4757 0%, #ff3742 100%)'; // 红色
+                    } else if (percent > 70) {
+                        storageFill.style.background = 'linear-gradient(90deg, #ffa502 0%, #ff9f00 100%)'; // 橙色
+                    } else {
+                        storageFill.style.background = 'linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%)'; // 绿色
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('加载存储信息失败:', error);
+            });
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新导航栏显示
+            updateNavDisplay();
+            
+            // 监听用户状态变化
+            window.addEventListener('userUpdated', function(e) {
+                updateNavDisplay();
+            });
+        });
+    </script>
+</body>
+</html>

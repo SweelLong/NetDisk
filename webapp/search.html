@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetDisk - 资源广场</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div>
+            <h1><i class="fas fa-cloud"></i> NetDisk</h1>
+        </div>
+        <nav>
+            <ul id="navList">
+                <li><a href="/index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="/file-manager.html"><i class="fas fa-cloud"></i> 我的文件</a></li>
+                <li><a href="/search.html"><i class="fas fa-search"></i> 资源广场</a></li>
+                <li><a href="/sync-transfer.html"><i class="fas fa-exchange-alt"></i> 同步传输</a></li>
+                <li><a href="/share"><i class="fas fa-share-alt"></i> 分享码</a></li>
+                <li id="admin-link" style="display: none;"><a href="/admin.html"><i class="fas fa-cog"></i> 管理后台</a></li>
+                <li><a href="/profile.html"><i class="fas fa-user"></i> 个人中心</a></li>
+                <li id="loginLink"><a href="/login.html"><i class="fas fa-sign-in-alt"></i> 登录</a></li>
+                <li id="logoutLink" style="display: none;"><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="search-container">
+            <h2>资源广场</h2>
+            <p>搜索全网公开分享的资源</p>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" class="search-input" placeholder="输入文件名关键词搜索所有公开资源...">
+                <button id="searchBtn" class="search-btn">
+                    <i class="fas fa-search"></i> 搜索
+                </button>
+                <button id="showAllBtn" class="search-btn">
+                    <i class="fas fa-list"></i> 显示全部
+                </button>
+            </div>
+            
+            <div id="searchResults" class="search-results">
+                <!-- 搜索结果将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        // 更新导航栏显示
+        function updateNavDisplay() {
+            const user = getCurrentUser();
+            const loginLink = document.getElementById('loginLink');
+            const logoutLink = document.getElementById('logoutLink');
+            const adminLink = document.getElementById('admin-link');
+            
+            if (user) {
+                // 用户已登录
+                if(loginLink) loginLink.style.display = 'none';
+                if(logoutLink) logoutLink.style.display = 'list-item';
+                
+                // 检查用户角色，如果是管理员则显示管理后台链接
+                if (user.role === 'admin' || user.isAdmin) {
+                    if(adminLink) adminLink.style.display = 'list-item';
+                } else {
+                    if(adminLink) adminLink.style.display = 'none';
+                }
+            } else {
+                // 用户未登录
+                if(loginLink) loginLink.style.display = 'list-item';
+                if(logoutLink) logoutLink.style.display = 'none';
+                if(adminLink) adminLink.style.display = 'none';
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新导航栏显示
+            updateNavDisplay();
+            
+            // 监听用户状态变化
+            window.addEventListener('userUpdated', function(e) {
+                updateNavDisplay();
+            });
+        });
+    </script>
+    <script src="/js/search.js"></script>
+</body>
+</html>

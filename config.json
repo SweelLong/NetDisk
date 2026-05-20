@@ -1,0 +1,14 @@
+{
+  "server": {
+    "port": 1270
+  },
+  "db": {
+    "url": "jdbc:sqlite:netdisk.db"
+  },
+  "upload": {
+    "dir": "uploads/"
+  },
+  "download": {
+    "url": "http://localhost:1270/uploads/"
+  }
+}
